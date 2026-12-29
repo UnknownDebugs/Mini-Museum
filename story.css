@@ -1,0 +1,456 @@
+/* detail view: larawan sa taas, title, lyrics, player; bawat isa may sariling puwesto */
+#sheet{display:flex;flex-direction:column;overflow:hidden;background:#0d0d10;will-change:opacity;
+  padding:calc(64px + env(safe-area-inset-top,0px)) 0 calc(10px + env(safe-area-inset-bottom,0px))}
+#backdrop{position:absolute;inset:0;background-size:cover;opacity:.22}
+#sheet>.art,#sheet>.head,#sheet>#lyrics,#sheet>.player,#sheet>#audioNote{position:relative}
+#shine,#fullName{display:none}
+.frame-art{position:relative}
+#ring{position:absolute;top:0;bottom:0;width:min(100%,calc(36dvh * var(--ar,1)));border:2px solid #fff;border-radius:18px;opacity:0;pointer-events:none}
+.art{display:flex;justify-content:center;flex:none;padding:0 18px;z-index:1}
+.frame-art{width:100%;display:flex;justify-content:center}
+.clip{width:min(100%,calc(36vh * var(--ar,1)));width:min(100%,calc(36dvh * var(--ar,1)));border-radius:16px;overflow:hidden;will-change:transform}
+#sheet .clip #fullImg{display:block;width:100%;height:auto;aspect-ratio:var(--ar,auto)}
+.head{flex:none;padding:14px 22px 10px;border-bottom:1px solid #ffffff1f}
+#fullTitle{margin:0;font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}
+#lyrics{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none;padding:8px 22px}
+#lyrics::after{content:"";display:block;height:40%}
+#lyrics button{display:block;width:100%;border:0;background:none;padding:7px 0;text-align:left;font:700 1.2rem/1.5 system-ui,sans-serif;color:#ffffffa6;cursor:pointer}
+/* daloy: ang linya ay bumubukas kada salita, may umaagos na kulay sa binabasa */
+#lyrics button{perspective:600px;transform-origin:left;transform:scale(.9);opacity:.6;transition:transform .7s cubic-bezier(.2,1,.2,1),opacity .5s}
+#lyrics button.on{transform:none;opacity:1}
+#lyrics span{white-space:pre;max-width:100%;transform-origin:50% 100%;transition:color .5s,filter .5s,transform .6s cubic-bezier(.2,1,.2,1),opacity .5s}
+#lyrics .on span{opacity:.35;filter:blur(2.5px);transform:translate3d(0,7px,0) rotateX(55deg)}
+#lyrics .on span.said{opacity:1;filter:none;transform:none;color:#fff}
+/* daloy: ang galaw ay kinukuwenta sa story.js kaya walang putol */
+#lyrics b{display:inline-block;font-weight:inherit;transform-origin:50% 80%}
+#lyrics .on span{color:#fff;filter:none;transform:none;opacity:.42;transition:none}
+.player{flex:none;margin:6px 14px 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 14px 9px 9px;border-radius:40px;background:linear-gradient(150deg,#ffffff24,#ffffff0a);border:1px solid #ffffff30;box-shadow:inset 0 1px 0 #ffffff40}
+#playBtn{position:relative;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#ffc04d,#ff5e9c);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .2s}
+#playBtn:active{transform:scale(.9)}
+#playBtn:disabled{opacity:.4}
+#playBtn svg{width:22px;height:22px;fill:currentColor}
+#playBtn .pa,.playing #playBtn .pl{display:none}.playing #playBtn .pa{display:block}
+#playBtn::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:#ffc04d;border-right-color:#ff5e9c;opacity:0}
+.playing #playBtn::after{opacity:1;animation:turn 1.4s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.wave{position:relative;height:34px;min-width:0}
+.wave>div{position:absolute;inset:0;display:flex;align-items:center;gap:2px}
+.wave i{flex:1;min-width:0;height:var(--h);border-radius:3px;background:#ffffff38}
+.wave .lit{clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+.wave .lit i{background:linear-gradient(#ffc04d,#ff5e9c)}
+.playing .wave i{animation:beat .9s ease-in-out var(--d) infinite alternate}
+@keyframes beat{to{transform:scaleY(.45)}}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.wave:focus-within{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
+#time{font-size:.72rem;font-variant-numeric:tabular-nums;color:#ddd;white-space:nowrap}
+#audioNote{flex:none;margin:4px 14px 0;text-align:center;font-size:.72rem;color:#bbb}
+#audioNote:empty{display:none}
+#playBtn:focus-visible,#lyrics button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-height:640px){.clip{width:min(100%,calc(28vh * var(--ar,1)))}#lyrics button{font-size:1.05rem}.head{padding-block:8px}}
+/* iOS glass galing sa style.css; pinapatay lang sa mabagal na phone */
+.lite #hint,.lite #toolbar,.lite #closeScan,.lite #ratioMenu{-webkit-backdrop-filter:none;backdrop-filter:none;background:#141418d9}
+#multi{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#multi polygon{fill:#ffb02e14;stroke:#ffb02e;stroke-width:3.5;stroke-linejoin:round;pointer-events:all;cursor:pointer;filter:drop-shadow(0 0 4px #ffb02e)}
+/* larawan na humahalo ang ibaba sa background */
+#sheet{padding-top:0}
+#sheet .art{padding:env(safe-area-inset-top,0px) 0 0}
+#sheet .clip{width:min(100%,calc(44dvh * var(--ar,1)));border-radius:0 0 18px 18px;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+#ring{display:none}
+#sheet .head{margin-top:-18px;border:0;z-index:2;text-shadow:0 2px 12px #000}
+@media (max-height:640px){#sheet .clip{width:min(100%,calc(32dvh * var(--ar,1)))}}
+/* larawan: sagad sa magkabilang gilid; pindutin para makita nang buo */
+#sheet .art,#sheet .frame-art{width:100%;padding:0}
+#sheet .clip{width:100%;border-radius:0;cursor:zoom-in}
+#sheet .clip #fullImg{width:100%;height:auto;max-height:46dvh;object-fit:cover}
+@media (max-height:640px){#sheet .clip{width:100%}#sheet .clip #fullImg{max-height:34dvh}}
+.player,#closeFull{-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%)}
+.lite .player,.lite #closeFull{-webkit-backdrop-filter:none;backdrop-filter:none}
+#zoomView{position:absolute;inset:0;z-index:6;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+#zoomView img{max-width:100%;max-height:100%;touch-action:none;user-select:none;-webkit-user-drag:none}
+#zoomView button{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;border:1px solid #ffffff44;background:#0009;color:#fff;cursor:pointer}
+#zoomView p{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;font-size:.75rem;color:#bbb;pointer-events:none}
+/* music player: amber gaya ng scanner */
+.player{grid-template-columns:1fr auto auto auto 1fr;gap:4px 18px;padding:12px 16px;border-radius:26px}
+.wave{grid-column:1/-1}
+#time{grid-area:2/1}
+.player .skip{grid-row:2;border:0;background:none;color:#fff;font:600 .85rem system-ui,sans-serif;padding:10px 4px;cursor:pointer}
+#playBtn{grid-area:2/3;background:#ffb02e;color:#111}
+#playBtn::after{border-top-color:#ffb02e;border-right-color:#ffd58a}
+.wave .lit i{background:#ffb02e}
+/* buong view ng larawan */
+#zoomView{background:#0b0b0e}
+#zoomView::before{content:"";position:absolute;inset:0;background:var(--tint) center/cover;opacity:.25}
+#zoomView img{position:relative;border-radius:14px}
+.zbar{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;padding:5px;border-radius:30px;background:#ffffff1f;border:1px solid #ffffff33;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#zoomView .zbar button{position:static;width:40px;height:40px;font-size:1.2rem}
+.zbar span{min-width:52px;text-align:center;font-size:.8rem}
+.lite .zbar{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* TL/EN: bilog gaya ng guide icon, nasa ilalim nito */
+#langBtn{position:fixed;z-index:19;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff38;background:#1a1a1ecc;color:#fff;cursor:pointer;
+  transform:translateY(52px);transition:transform .5s cubic-bezier(.3,1.4,.4,1),opacity .25s,visibility .25s}
+#langBtn b{font:700 .78rem system-ui,sans-serif}
+body:has(#intro:not(.hidden):not(.leaving)) #langBtn{transform:none}
+body:has(#splash:not(.done)) #langBtn,body:has(#fullView:not(.hidden)) #langBtn,body:has(#errorBox:not(.hidden)) #langBtn,body:has(#ratioMenu:not(.hidden)) #langBtn{opacity:0;visibility:hidden;transform:translateY(52px) scale(.5)}
+#intro{padding-top:calc(64px + env(safe-area-inset-top,0px))}
+#hint{right:68px}
+#closeFull{right:14px}
+/* font */
+#fullTitle,#intro h1{font-family:Sora,system-ui,sans-serif;font-weight:800;letter-spacing:-.03em}
+#lyrics button,#hint,#popupBtn,#introBtn,#intro li{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+/* bagong guide animation (kasabay ng 3 hakbang, 7s) */
+.demo{background:radial-gradient(circle at 50% 45%,#262833,#0e0f13)}
+.demo .glow,.demo .tap{animation:7s ease-in-out infinite}
+.demo .glow{animation-name:gGlow;filter:blur(18px)}
+.demo .tap{animation-name:gTap;transform-box:fill-box;transform-origin:center}
+.demo .br{stroke-width:3.5}
+@keyframes gPh{0%,4%{transform:translate(58px,14px) rotate(14deg) scale(.9)}26%{transform:translate(-4px,-2px) rotate(-2deg)}32%,92%{transform:none}100%{transform:translate(58px,14px) rotate(14deg) scale(.9)}}
+@keyframes gGlow{0%,45%{opacity:0}62%,88%{opacity:.35}100%{opacity:0}}
+@keyframes gTap{0%,72%{opacity:0;transform:scale(2)}78%{opacity:1;transform:scale(1)}82%{transform:scale(.7)}90%,100%{opacity:0;transform:scale(2.4)}}
+/* guide UI */
+#intro .card{border:1px solid #ffffff24;background:linear-gradient(165deg,#24252d,#141519);box-shadow:0 30px 60px #0009;border-radius:28px}
+#intro li{margin-bottom:4px;border:1px solid #ffffff14}
+#intro li::before{background:linear-gradient(135deg,#ffc04d,#ff9d2e);color:#111}
+#soundBtn{display:block;margin:0 auto 10px;padding:7px 14px;border-radius:20px;border:1px solid #ffb02e66;background:none;color:#ffd58a;font:600 .75rem system-ui,sans-serif;cursor:pointer}
+#soundBtn[aria-pressed="true"]{background:#ffb02e;color:#111}
+#introBtn,#popupBtn:not(.hidden){background:linear-gradient(135deg,#ffd06a,#ffa022);color:#171005;font-weight:700;box-shadow:0 10px 26px #ffa02255,inset 0 1px 0 #fff8;transition:scale .15s}
+#introBtn:active,#popupBtn:active{scale:.95}
+#popupBtn:not(.hidden){padding:15px 40px}
+
+/* v9: amber = aksyon at "nahanap", puti = controls */
+#introBtn,#popupBtn:not(.hidden){background:#ffb02e;color:#171005;box-shadow:0 8px 22px #0006}
+#intro li::before{background:#ffb02e1f;color:#ffd58a}
+#playBtn{background:#fff4e0;color:#171005}
+#playBtn::after{border-top-color:#ffb02e;border-right-color:#ffb02e}
+.wave .lit i{background:#ffb02e}
+/* lyrics: laging bumababa, hindi lumalampas */
+#lyrics{overflow-x:hidden;min-width:0}
+#lyrics button{box-sizing:border-box;max-width:100%;white-space:normal}
+#lyrics span{display:inline-block;white-space:pre-wrap;max-width:100%;overflow-wrap:anywhere}
+/* zoom: walang blur sa ibabaw ng gumagalaw na larawan */
+#zoomView .zbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:#222c}
+#zoomView img{will-change:transform;border-radius:0}
+/* kahit anong laki ng screen */
+#intro .card{box-sizing:border-box;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}
+@media (max-height:500px){#sheet{overflow-y:auto}#sheet>#lyrics{flex:none;height:45dvh}#sheet .clip #fullImg{max-height:40dvh}}
+
+/* v10: title, glow kada salita, shine, iisang hanay na player */
+#sheet #fullName{display:block;margin:0 0 2px;font:700 1.15rem "Dancing Script",cursive;color:#ffd58a}
+#sheet #fullName:empty{display:none}
+#sheet #fullTitle{font:italic 800 1.75rem/1.2 "Playfair Display",Georgia,serif;letter-spacing:0;color:#fff8ea;text-shadow:0 0 18px #ffb02e66,0 2px 12px #000}
+#lyrics button{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+#lyrics .on span{transition:color .35s,text-shadow .45s,opacity .25s}
+#lyrics .on span.said{color:#fff;text-shadow:0 0 10px #ffffff55}
+#lyrics .on span.now{color:#ffe7b3;text-shadow:0 0 8px #ffc766,0 0 22px #ffb02ecc}
+#sheet .clip{position:relative}
+#sheet #shine{display:block;position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;background:linear-gradient(90deg,transparent,#fff6,transparent);transform:translateX(-130%)}
+.player{grid-template-columns:auto minmax(0,1fr) auto;gap:14px;padding:10px 18px 10px 10px;border-radius:40px;background:#1b1a1ecc;border:1px solid #ffffff24;box-shadow:0 12px 30px #0007}
+#playBtn{grid-area:1/1;box-shadow:0 0 20px #ffb02e55}
+.wave{grid-area:1/2;height:40px}
+.wave::after{content:"";position:absolute;left:var(--p,0%);top:2px;bottom:2px;width:3px;margin-left:-1.5px;border-radius:3px;background:#fff4e0;box-shadow:0 0 10px #ffb02e;pointer-events:none}
+#seek{z-index:1}
+#time{grid-area:1/3}
+
+/* v11 */
+#sheet #fullTitle{font:800 1.9rem/1.15 Outfit,system-ui,sans-serif;letter-spacing:-.02em;text-shadow:0 2px 14px #000}
+#sheet #fullName{font:700 .95rem/1.4 "Plus Jakarta Sans",system-ui,sans-serif;margin-bottom:4px}
+#lyrics button{transition:transform .65s cubic-bezier(.22,1,.36,1),opacity .55s ease}
+#lyrics button:not(.on){transform:scale(.92)}
+#backdrop{filter:none}
+#fullView .player,#closeFull{-webkit-backdrop-filter:none;backdrop-filter:none}
+.band{position:absolute;left:0;right:0;top:0;height:28vh;pointer-events:none;background:#ffb02e;opacity:.9;transform:translate3d(0,110vh,0)}
+.band+.band{height:12vh;background:#fff4e0}
+
+/* v12: walang gumagalaw na linya, mas malaking text */
+#sheet #shine,#sheet #ring,.band{display:none!important}
+#lyrics button{font-size:clamp(1.3rem,5.6vw,1.65rem);line-height:1.45}
+#sheet #fullTitle{font-size:2.1rem}
+#sheet #fullName{font-size:1.1rem}
+
+/* v13 */
+#lyrics{padding:8px 8px 8px 18px}
+#lyrics button{font-size:clamp(1.45rem,6.6vw,1.95rem);line-height:1.4}
+#lyrics button:not(.on){transform:scale(.96)}
+#backdrop{filter:blur(36px) saturate(1.3);transform:scale(1.25);opacity:.3}
+#wifi{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#wifi path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;animation:wifi 1.8s ease-in-out infinite}
+#wifi path:nth-child(2){animation-delay:.22s}
+#wifi path:nth-child(3){animation-delay:.44s}
+@keyframes wifi{0%,100%{opacity:.15}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#wifi path{animation:none}}
+
+/* v14: laging kita ang player kahit mahaba ang description */
+#sheet{overflow-y:auto}
+#sheet>.art,#sheet>.head{flex-shrink:0}
+#sheet>#lyrics{flex:1 1 0;min-height:140px}
+#sheet>.player{flex-shrink:0;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:3}
+#sheet>#audioNote{flex-shrink:0}
+
+/* v17: title muna, player na nakapatong, bagong play animation */
+#sheet #fullTitle{transition:color .4s,text-shadow .4s,transform .5s cubic-bezier(.22,1,.36,1);transform-origin:left}
+#sheet #fullTitle.saying{color:#ffe7b3;text-shadow:0 0 10px #ffc766,0 0 26px #ffb02ecc;transform:scale(1.04)}
+#sheet>#lyrics{padding-bottom:104px;-webkit-mask-image:none;mask-image:none}
+#sheet>.player{position:absolute;left:12px;right:12px;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:#1b1a1eb8}
+#sheet>#audioNote{position:absolute;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:3;pointer-events:none}
+#playBtn::after,.playing #playBtn::after{inset:0;border:2px solid #ffd58a;animation:none;opacity:0}
+.playing #playBtn::after{animation:ripple 1.8s ease-out infinite}
+@keyframes ripple{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+@media (prefers-reduced-motion:reduce){.playing #playBtn::after{animation:none}}
+
+/* v18: walang scroll ang sheet, walang malaking puwang, iisang gabay */
+#sheet{overflow:hidden}
+#sheet>.player{touch-action:none}
+#lyrics::after{display:none}
+#sheet>#lyrics{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+#lyrics button{transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .4s ease}
+@media (max-height:500px){#sheet>#lyrics{flex:1 1 0;height:auto;min-height:0}#sheet .clip #fullImg{max-height:30dvh}}
+#wifi path{stroke-width:4;stroke-linejoin:round;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* v19 */
+#wifi{transition:opacity .35s}
+#wifi path{animation:none;opacity:.55}
+#wifi path+path{opacity:1;stroke-dasharray:28 140;animation:flow 2.2s cubic-bezier(.45,0,.35,1) infinite}
+@keyframes flow{from{stroke-dashoffset:28}to{stroke-dashoffset:-100}}
+body:has(#guide.found) #wifi{opacity:.2}
+
+/* v20: title, puting salita na umaangat, iba sa amber glow ng description */
+#sheet #fullTitle.saying{color:#fff8ea;text-shadow:0 2px 14px #000;transform:none}
+#fullTitle .tw{display:inline-block;transition:opacity .3s,transform .45s cubic-bezier(.22,1,.36,1),text-shadow .45s}
+#fullTitle.saying .tw{opacity:.35}
+#fullTitle.saying .tw.sung{opacity:1;color:#fff;transform:translateY(-3px);text-shadow:0 6px 14px #0009,0 0 12px #ffffff40}
+
+/* v21: walang puwang sa itaas ng larawan */
+#sheet{padding-top:0}
+#sheet>.art,#sheet .frame-art{margin:0;padding:0}
+#sheet .clip #fullImg{object-position:50% 25%}
+
+/* v23: orihinal na ratio ng larawan, walang putol */
+#sheet .clip{width:min(100%,calc(46dvh * var(--ar,1)));margin:0 auto}
+#sheet .clip #fullImg{max-height:none;height:auto}
+@media (max-height:640px){#sheet .clip{width:min(100%,calc(34dvh * var(--ar,1)))}#sheet .clip #fullImg{max-height:none}}
+
+/* v24: sagad sa gilid, buong ratio; ang title ang pumapatong kapag matangkad ang larawan */
+#sheet .clip,#sheet .clip #fullImg{width:100%;max-width:100%;margin:0;max-height:none}
+@media (max-height:640px){#sheet .clip,#sheet .clip #fullImg{width:100%;max-height:none}}
+#sheet>.head{margin-top:calc(-1 * max(18px, 100vw / var(--ar,1) - 44dvh))}
+#sheet>#lyrics{z-index:2}
+
+/* v26: larawan sa loob ng frame */
+#sheet>.art.framed{position:relative;width:min(100%,calc(52dvh * var(--fr)),560px);aspect-ratio:var(--fr);margin:env(safe-area-inset-top,0px) auto 0;flex:none}
+#sheet>.art.framed .clip{position:absolute;left:var(--hx);top:var(--hy);width:var(--hw);height:var(--hh);margin:0;max-width:none;-webkit-mask:var(--mask) center/100% 100% no-repeat;mask:var(--mask) center/100% 100% no-repeat}
+#sheet>.art.framed .clip #fullImg{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:50% 30%}
+#frameImg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;filter:drop-shadow(0 10px 18px #000a)}
+#sheet>.art.framed~.head{margin-top:8px;text-align:center}
+@media (max-height:640px){#sheet>.art.framed{width:min(100%,calc(40dvh * var(--fr)))}}
+@media (orientation:landscape) and (max-height:600px){
+ #sheet:has(>.art.framed){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:14px}
+ #sheet>.art.framed{grid-row:1/3;grid-column:1;align-self:start;width:calc((100dvh - 92px) * var(--fr));margin:4px 0 0 12px}
+ #sheet>.art.framed~.head{grid-column:2;margin-top:48px}
+ #sheet>.art.framed~#lyrics{grid-column:2;min-height:0;height:auto}
+}
+#sheet>.art.framed .frame-art{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;background:none;box-shadow:none;border:0}
+
+#sheet #fullTitle{font:400 2rem/1.2 "Libre Caslon Display",serif}
+#sheet #fullName,#sheet #lyrics button,#sheet #time{font-family:"Libre Caslon Text",serif}
+#sheet>.player{position:relative;display:flex;align-items:center;gap:14px;margin:0 16px calc(14px + env(safe-area-inset-bottom,0px));padding:14px 18px 12px 12px;border-radius:18px;background:#15161af2;border:1px solid #ffffff1a;overflow:hidden}
+#sheet #playBtn{flex:none;width:46px;height:46px;border-radius:50%;background:none;border:1.5px solid #e9b968;color:#e9b968;box-shadow:none;padding:0;display:grid;place-items:center}
+#sheet #playBtn svg{width:20px;height:20px;fill:currentColor}
+#sheet>.player::after{content:"Pakinggan ang kuwento";order:1;flex:1;font:400 .95rem "Libre Caslon Text",serif;color:#f4ecda}
+#sheet #time{order:2;font-size:.72rem;color:#aaa49a}
+#sheet #seek{position:absolute;left:0;top:0;width:100%;height:12px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#e9b968 var(--p,0%),#ffffff1f var(--p,0%)) top/100% 3px no-repeat}
+#sheet #seek::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border:0;background:transparent}
+
+/* ===== Player: plaka ===== */
+#sheet>.player{position:relative;inset:auto;box-sizing:border-box;width:calc(100% - 32px);max-width:520px;margin:0 auto calc(12px + env(safe-area-inset-bottom,0px));
+  display:grid;grid-template-columns:64px minmax(0,1fr) 46px;grid-template-rows:auto 20px auto;column-gap:14px;align-items:center;padding:14px 0 6px;background:none;border:0;border-top:1px solid #e9b96833;border-radius:0;box-shadow:none;overflow:visible}
+#sheet>.player::before{content:"";grid-area:1/1/4/2;width:64px;height:64px;border-radius:50%;box-shadow:0 6px 16px #000b;
+  background:radial-gradient(circle,#0d0b09 0 2.5px,#0000 3px),var(--art,linear-gradient(#e9b968,#e9b968)) center/30px 30px no-repeat,repeating-radial-gradient(circle,#161514 0 1px,#0a0a09 1px 3px);
+  animation:plaka 4s linear infinite paused}
+.playing #sheet>.player::before,#sheet.playing>.player::before,#sheet>.player.playing::before{animation-play-state:running}
+@keyframes plaka{to{transform:rotate(360deg)}}
+#sheet>.player::after{content:attr(data-title);grid-area:1/2;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 1rem "Libre Caslon Text",serif;color:#f4ecda;letter-spacing:0}
+#sheet>.player #playBtn{grid-area:1/3/4/4;width:46px;height:46px;border:0;border-radius:50%;background:#f4ecda;color:#15110d;box-shadow:none}
+#sheet>.player #playBtn::after{display:none}
+#sheet>.player #playBtn svg{width:20px;height:20px}
+#sheet>.player .wave{grid-area:2/2;position:relative;width:100%;height:20px;min-width:0}
+#sheet>.player .wave>div{position:absolute;left:0;right:0;top:9px;height:2px;background:#f3ead72e}
+#sheet>.player .wave>.lit{background:#e9b968;clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+#sheet>.player .wave>div>i{display:none}
+#sheet>.player .wave::after{content:"";position:absolute;top:5px;left:var(--p,0%);width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#f4ecda}
+#sheet>.player #seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;background:none}
+#sheet>.player #time{grid-area:3/2;justify-self:start;font-size:.7rem;color:#a89c85}
+
+/* ===== Disc na umiikot (ito mismo ang play button) ===== */
+#sheet>.player{grid-template-columns:92px minmax(0,1fr);column-gap:16px}
+#sheet>.player::before{display:none}
+#sheet>.player #playBtn{grid-area:1/1/4/2;position:relative;width:92px;height:92px;background:none;color:#15110d}
+#sheet>.player #playBtn::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 8px 20px #000c,0 0 0 1px #e9b96855;
+  background:var(--art,linear-gradient(#e9b968,#e9b968)) center/44px 44px no-repeat,conic-gradient(#0000 0 40deg,#ffffff1c 60deg,#0000 85deg 220deg,#ffffff14 240deg,#0000 265deg),repeating-radial-gradient(circle,#1b1a18 0 1px,#0a0a09 1px 3px);animation:plaka 3.6s linear infinite paused}
+.playing #sheet>.player #playBtn::before,#sheet.playing #playBtn::before,.playing #playBtn::before{animation-play-state:running}
+#sheet>.player #playBtn svg{position:relative;width:14px;height:14px;box-sizing:content-box;padding:7px;border-radius:50%;background:#f4ecda;fill:currentColor}
+#sheet>.player::after,#sheet>.player .wave,#sheet>.player #time{grid-column:2}
+
+/* ===== Turntable sa sulok: walang oras, bar o waveform ===== */
+#sheet>.player{position:absolute;display:block;left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:116px;height:104px;margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;z-index:4}
+#sheet>.player::before,#sheet>.player::after,#sheet>.player .wave,#sheet>.player #time{display:none}
+#sheet>.player #playBtn{position:absolute;left:0;top:4px;width:100px;height:100px}
+#sheet>.player #playBtn svg{width:12px;height:12px}
+#sheet>.player #playBtn::after{display:block;content:"";position:absolute;inset:auto;right:-12px;top:-4px;width:5px;height:62px;border:0;border-radius:3px;opacity:1;animation:none;
+  background:radial-gradient(circle at 50% 4px,#f4ecda 0 2px,#0000 3px),linear-gradient(#e9d3a0,#8a6a33);transform-origin:50% 4px;transform:rotate(-8deg);transition:transform .8s cubic-bezier(.6,0,.2,1);box-shadow:0 4px 8px #0009}
+.playing #sheet>.player #playBtn::after,#sheet.playing #playBtn::after,.playing #playBtn::after{transform:rotate(30deg);animation:none}
+#sheet>#lyrics{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+#sheet>#audioNote{right:130px;bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+
+/* gabay */
+#hint.warn strong{color:#e9b968}
+#hint.warn strong::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 2px 0;border-radius:50%;background:#e9b968}
+/* turntable */
+#sheet>.player{width:140px;height:132px;right:10px}
+#sheet>.player #playBtn{left:0;top:0;width:140px;height:132px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 8px 12px #000b)}
+#sheet>.player #playBtn::before,#sheet>.player #playBtn::after{content:none!important}
+#sheet>.player #playBtn svg.tt{width:140px;height:132px;padding:0;border-radius:0;background:none;fill:initial;overflow:visible;display:block}
+.tt .rec{transform-origin:60px 66px;animation:plaka 4s linear infinite paused}
+.tt .arm{transform-origin:122px 18px;transform:rotate(-4deg);transition:transform 1s cubic-bezier(.6,0,.2,1)}
+.tt .go{transition:opacity .4s}
+.playing .tt .rec{animation-play-state:running}
+.playing .tt .arm{transform:rotate(24deg)}
+.playing .tt .go{opacity:0}
+#sheet>#lyrics{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+#sheet>#audioNote{right:156px}
+
+/* plaka: malabo habang tumutugtog, buo kapag naka-stop (nasa button dahil may sariling animation ang .player) */
+#sheet>.player #playBtn{transition:opacity .6s ease}
+.playing #sheet>.player #playBtn{opacity:.32}
+/* filter ng camera */
+#filterBtn{position:absolute;z-index:5;transform:translateX(-100%);padding:7px 12px;border:1px solid #ffffff33;border-radius:999px;background:#0009;color:#f4ecda;font:600 .75rem system-ui,sans-serif}
+/* tantiyang tono ng iPhone: malinis na puti, bahagyang buhay na kulay, banayad na contrast */
+[data-filter="1"] :is(video,canvas){filter:brightness(1.03) contrast(1.05) saturate(1.12)}
+#sheet>#lyrics{padding-bottom:45%}
+#sheet>.player,#sheet>.player #playBtn{background:none;border:0;box-shadow:none;outline:0;-webkit-tap-highlight-color:transparent}
+#sheet>.player #playBtn:focus-visible{outline:2px solid #e9b968;border-radius:50%}
+
+/* unang pahina: pelus, gintong kuwadro, at mga plakang tanso */
+#landing{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;overflow:auto;padding:44px 38px;color:#f4ecda;
+  background:radial-gradient(70% 42% at 50% 18%,#e9b96833,#0000 70%),linear-gradient(#0000 30%,#0c0204e6),repeating-linear-gradient(90deg,#1c0307 0,#4c0b16 26px,#2a050c 44px,#1c0307 62px)}
+#landing::before,#landing::after{content:"";position:fixed;inset:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));border:2px solid #b8934a;pointer-events:none}
+#landing::after{inset:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));border-width:1px;border-color:#e9b96866}
+#landing>*{flex-shrink:0}
+.orn{position:relative;width:150px;height:10px;background:linear-gradient(90deg,#0000,#e9b968,#0000) center/100% 1px no-repeat}
+.orn::after{content:"";position:absolute;left:71px;top:1px;width:8px;height:8px;background:#e9b968;transform:rotate(45deg)}
+#landing h1{max-width:320px;margin:0;text-align:center;font:400 2.5rem/1.15 "Libre Caslon Display",serif;text-wrap:balance;text-shadow:0 4px 18px #000}
+#landing button{position:relative;display:flex;align-items:center;gap:18px;box-sizing:border-box;width:100%;max-width:330px;min-height:84px;padding:16px 22px;border-radius:6px;text-align:left;font:700 1.12rem "Libre Caslon Text",serif;cursor:pointer;box-shadow:0 12px 24px #000a;transition:scale .15s,filter .15s}
+#landing button::after{content:"";position:absolute;inset:5px;border:1px solid currentColor;border-radius:3px;opacity:.45;pointer-events:none}
+#landing #actualBtn{margin-top:16px;border:0;color:#2a1605;background:linear-gradient(135deg,#8a6a33,#f3dc9d 30%,#c9a256 55%,#fbeab8 75%,#8a6a33)}
+#view3dBtn{border:1px solid #b8934a;color:#e9d3a0;background:linear-gradient(160deg,#2b0a10,#120305)}
+#landing svg{flex:none;box-sizing:content-box;width:24px;height:24px;padding:11px;border-radius:50%;border:1px solid currentColor;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#actualBtn svg{background:#2a1605;stroke:#f3dc9d}
+#landing button:active{scale:.96;filter:brightness(1.12)}
+#landing button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* wala nang ratio na pagpipilian */
+#toolbar{grid-template-columns:repeat(3,1fr)!important}
+
+/* player: hindi na lumulubog, umaangat, o lumalabo kapag pinindot */
+#sheet>.player #playBtn,#sheet>.player #playBtn:active,.playing #sheet>.player #playBtn{transform:none;scale:none;opacity:1;transition:none}
+
+/* home */
+#landing{gap:12px;padding:40px 24px;background:#171614;color:#f3efe7}
+#landing::before,#landing::after,#landing .orn:last-of-type{display:none}
+#landing .orn{width:108px;height:132px;margin-bottom:20px;border:7px solid #2e2a25;outline:1px solid #ffffff1f;box-shadow:0 18px 30px #0008;box-sizing:border-box;
+  background:radial-gradient(circle at 62% 34%,#f7f8f9 0 12px,#0000 13px),linear-gradient(160deg,#0000 58%,#4d6070 59%),linear-gradient(200deg,#0000 52%,#93a3b0 53%),#dfe4e8}
+#landing .orn::after{display:none}
+#landing h1{margin-bottom:28px;font-size:2.1rem;line-height:1.2;text-shadow:none}
+#landing button,#landing #actualBtn{justify-content:flex-start;gap:14px;min-height:60px;margin:0;padding:12px 18px;border-radius:14px;font:600 1rem system-ui,sans-serif;box-shadow:none}
+#landing button::after{display:none}
+#landing #actualBtn{border:1px solid #f3efe7;background:#f3efe7;color:#171614}
+#landing #view3dBtn{border:1px solid #ffffff2e;background:#ffffff0a;color:#f3efe7}
+#landing button svg,#landing #actualBtn svg{width:24px;height:24px;padding:0;border:0;border-radius:0;background:none;stroke:currentColor}
+
+/* scanner: walang talbog, kurap, o blur sa ibabaw ng camera */
+.enter #toolbar,.enter #hint,.enter #guide svg{animation:none}
+#hint,#toolbar,#ratioMenu,#closeScan,#mm{-webkit-backdrop-filter:none;backdrop-filter:none;background:#17161ae6;box-shadow:0 6px 18px #0005}
+#toolbar button,#ratioMenu button,#closeScan,#langBtn{transition:none;-webkit-tap-highlight-color:transparent}
+body:has(#ratioMenu:not(.hidden)) #langBtn{opacity:1;visibility:visible;transform:none}
+
+/* home: gallery na may ilaw, kuwadrong tanso, at pormal na mga button */
+#landing{gap:14px;background:radial-gradient(ellipse 75% 45% at 50% 18%,#6b2430,#0000 70%),linear-gradient(#2a0d13,#12080a)}
+#landing .orn{width:148px;height:176px;margin-bottom:14px;border:10px solid;border-image:linear-gradient(135deg,#f6e2aa,#a9843f 35%,#6d5124 60%,#d9bd7c) 1;outline:0;box-shadow:inset 0 0 0 9px #f3efe7,0 26px 34px #000b}
+#landing .orn:last-of-type{display:block;width:170px;height:12px;margin:0 0 14px;border:0;border-image:none;box-shadow:none;background:linear-gradient(90deg,#0000,#d9bd7c,#0000) center/100% 1px no-repeat}
+#landing .orn:last-of-type::after{display:block;left:81px;top:2px;width:7px;height:7px;background:#d9bd7c}
+#landing h1{margin:0;font-size:2.3rem;color:#fbf3e2}
+#landing button,#landing #actualBtn{min-height:72px;gap:16px;padding:14px 20px;border-radius:16px;font:700 1.08rem "Libre Caslon Text",serif}
+#landing #actualBtn{border:1px solid #f6e2aa;background:linear-gradient(180deg,#ecd59a,#c5a260);color:#24110a;box-shadow:inset 0 1px 0 #fff8,0 12px 24px #0008}
+#landing #view3dBtn{border:1px solid #d9bd7c80;background:linear-gradient(180deg,#ffffff12,#ffffff05);color:#f0dfb4}
+#landing button svg,#landing #actualBtn svg{box-sizing:content-box;width:22px;height:22px;padding:10px;border-radius:12px;border:1px solid currentColor}
+#landing button::after{display:block;content:"";position:static;inset:auto;flex:none;width:8px;height:8px;margin-left:auto;border:solid currentColor;border-width:2px 2px 0 0;border-radius:0;opacity:.7;transform:rotate(45deg)}
+@media (max-height:680px){#landing .orn:first-of-type{width:100px;height:116px}}
+
+/* home: plaka ng museo, walang larawan; dalawang magkatabing tile */
+#landing{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:14px;padding:44px 30px;background:radial-gradient(ellipse 90% 55% at 50% 0,#5a1c28,#0000 75%),#150a0c}
+#landing::before{display:block;content:"";position:absolute;inset:14px;border:1px solid #d9bd7c59;border-radius:4px;background:none;box-shadow:inset 0 0 0 5px #0000,inset 0 0 0 6px #d9bd7c26;pointer-events:none}
+#landing .orn,#landing .orn:last-of-type{display:none}
+#landing h1{grid-column:1/-1;justify-self:center;max-width:11ch;margin:0 0 34px;text-align:center;font:400 2.6rem/1.12 "Libre Caslon Display",serif;color:#fbf3e2}
+#landing button,#landing #actualBtn{position:relative;flex-direction:column;justify-content:space-between;align-items:flex-start;width:100%;max-width:190px;min-height:168px;padding:18px;border-radius:6px 34px 6px 6px;text-align:left;font-size:1.05rem;line-height:1.3}
+#landing #actualBtn{justify-self:end}
+#landing #view3dBtn{justify-self:start;background:#ffffff0a}
+#landing button svg,#landing #actualBtn svg{width:30px;height:30px;padding:0;border:0;border-radius:0;stroke-width:1.4}
+#landing button::after{display:none}
+#landing button:active{filter:brightness(1.12)}
+
+/* anino ng frame */
+#frameImg{filter:none}
+#frameShade{position:absolute;max-width:none;max-height:none;pointer-events:none}
+#sheet{overflow-x:clip}
+
+/* home: walang kahon, magkapatong ang dalawang option */
+#landing{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+#landing::before{display:none}
+#landing h1{margin:0 0 40px}
+#landing button,#landing #actualBtn,#landing #view3dBtn{flex-direction:row;justify-content:center;align-items:center;gap:12px;width:min(100%,290px);max-width:none;min-height:58px;padding:14px 24px;border-radius:999px;text-align:center}
+#landing button svg,#landing #actualBtn svg{width:22px;height:22px}
+
+/* home: dating hugis ng button, magkatabi sa iisang hanay */
+#landing{display:grid;grid-template-columns:1fr 1fr;align-content:center;justify-content:normal;align-items:stretch;gap:14px}
+#landing h1{grid-column:1/-1}
+#landing button,#landing #actualBtn,#landing #view3dBtn{flex-direction:column;justify-content:space-between;align-items:flex-start;width:100%;max-width:190px;min-height:168px;padding:18px;border-radius:6px 34px 6px 6px;text-align:left}
+#landing #actualBtn{justify-self:end}
+#landing #view3dBtn{justify-self:start}
+#landing button svg,#landing #actualBtn svg{width:30px;height:30px}
+
+/* full screen: mas malaking pamagat at paglalarawan */
+#sheet #fullTitle{font-size:2.3rem}
+#sheet #fullName{font-size:1.3rem}
+#sheet #lyrics button{font-size:clamp(1.6rem,7.2vw,2.1rem)}
+@media (max-height:640px){#sheet #fullTitle{font-size:1.85rem}#sheet #lyrics button{font-size:1.3rem}}
+
+/* depth: mas malalim ang larawan kaysa sa frame kapag itinagilid */
+#sheet>.art{--x:0;--y:0}
+#sheet>.art.depth{transform:perspective(800px) rotateY(calc(var(--x) * 6deg)) rotateX(calc(var(--y) * -5deg));transition:transform .2s ease-out}
+#sheet>.art #fullImg{transition:translate .2s ease-out,scale .9s ease}
+#sheet>.art.depth #fullImg{translate:calc(var(--x) * -10px) calc(var(--y) * -10px);scale:1.08}
+#sheet>.art.depth #frameShade{translate:calc(var(--x) * -8px) calc(var(--y) * -8px);transition:translate .2s ease-out}
+
+/* player: transparent habang tumutugtog, buo kapag naka-pause */
+#sheet>.player #playBtn,#sheet>.player #seek,#sheet>.player #time{transition:opacity .4s ease}
+.playing #sheet>.player #playBtn{opacity:.4}
+.playing #sheet>.player #seek,.playing #sheet>.player #time{opacity:.4}
+
+/* dahan-dahang paglipat ng transparent at buo, sa play man o pause */
+#fullView #sheet>.player #playBtn,#fullView #sheet>.player #seek,#fullView #sheet>.player #time{transition:opacity .7s ease!important}
+
+/* walang dagdag na zoom at walang putol sa gilid */
+#sheet>.art.framed #fullImg,#sheet>.art.framed.depth #fullImg{scale:1.05;transition:translate .2s ease-out}
+#sheet>.art.framed.depth #fullImg{translate:calc(var(--x) * -2%) calc(var(--y) * -2%)}
+#sheet>.art:not(.framed) #fullImg{scale:none;translate:none}
+#sheet>.art.depth{transform:perspective(900px) rotateY(calc(var(--x) * 3.5deg)) rotateX(calc(var(--y) * -3deg))}
+#sheet>.art.depth #frameShade{translate:calc(var(--x) * -4px) calc(var(--y) * -4px)}
+#sheet>.art.framed{width:min(86%,calc(52dvh * var(--fr)),560px)}
+@media (max-height:640px){#sheet>.art.framed{width:min(86%,calc(40dvh * var(--fr)))}}
+@media (orientation:landscape) and (max-height:600px){#sheet>.art.framed{width:min(calc((100dvh - 120px) * var(--fr)),48vw);margin:14px 0 0 24px}}
+
+#landing button:disabled{opacity:.45;cursor:default}
+
+/* pabalik sa dalawang option */
+#homeBtn{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:8;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #ffffff38;background:#17161ae6;color:#fff;cursor:pointer}
+#homeBtn[hidden]{display:none}
+#hint{left:68px}
