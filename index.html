@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<script>
+(function () {
+  function report(msg) {
+    var p = document.getElementById("boot");
+    if (!p) { p = document.createElement("p"); p.id = "boot"; (document.body || document.documentElement).appendChild(p); }
+    p.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;margin:0;padding:12px;border-radius:12px;background:#7a1520;color:#fff;font:13px system-ui;word-break:break-word";
+    p.textContent = "May error, i-screenshot ito: " + msg;
+  }
+  addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "SCRIPT") report("hindi ma-load ang " + t.src);
+    else if (e.message) report(e.message + " (" + String(e.filename).split("/").pop() + ":" + e.lineno + ")");
+  }, true);
+  addEventListener("load", function () {
+    setTimeout(function () {
+      var p = document.getElementById("boot");
+      if (p && /Naglo-load/.test(p.textContent)) report("hindi tumakbo ang story.js. Tingnan kung magkakatabi ang lahat ng file.");
+    }, 4000);
+  });
+})();
+</script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Scanner</title>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/mind-ar@1.2.1/dist/mindar-image.prod.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/mind-ar@1.2.1/dist/controller-939e6d85.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/mind-ar@1.2.1/dist/ui-56ede774.js">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="story.css">
+</head>
+<body>
+  <div id="landing" role="dialog" aria-labelledby="landTitle">
+    <i class="orn" aria-hidden="true"></i>
+    <h1 id="landTitle">Pumili ka ng paraan na gusto mo</h1>
+    <i class="orn" aria-hidden="true"></i>
+    <button type="button" id="actualBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 12h8"/></svg><span>I-scan ng actual sa box</span></button>
+    <button type="button" id="view3dBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Tingnan sa 3D</span></button>
+    <p id="boot" style="grid-column:1/-1;text-align:center;color:#d9bd7c;font:14px system-ui">Naglo-load ang app…</p>
+  </div>
+  <div id="scanView" inert>
+    <video id="video" playsinline autoplay muted></video>
+
+    <!-- dim sa labas ng kahon: iisang canvas, may eksaktong rounded na butas -->
+    <canvas id="dim"></canvas>
+
+    <svg id="trace" aria-hidden="true"><polygon class="halo"/><polygon class="line"/><polygon class="run" pathLength="100"/><path class="lock"/></svg>
+    <div id="guide">
+      <svg viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+        <g class="lines">
+          <line x1="33.33" y1="0" x2="33.33" y2="100"/>
+          <line x1="66.66" y1="0" x2="66.66" y2="100"/>
+          <line x1="0" y1="33.33" x2="100" y2="33.33"/>
+          <line x1="0" y1="66.66" x2="100" y2="66.66"/>
+        </g>
+        <rect class="frame" x="0" y="0" width="100" height="100" rx="7"/>
+        <rect class="frame amber" x="0" y="0" width="100" height="100" rx="7" pathLength="1"/>
+      </svg>
+    </div>
+    <div id="mm">0 mm</div>
+    <div id="hint" role="status"><strong>Itapat ang picture sa loob</strong><span>Dapat buo itong kita.</span></div>
+
+    <div id="ratioMenu" class="hidden" role="group" aria-label="Ratio ng kahon">
+      <p>Ratio</p>
+      <div>
+        <button data-ratio="1:1">1:1</button><button data-ratio="3:2">2:3</button><button data-ratio="4:2">9:16</button><button data-ratio="16:9">16:9</button>
+      </div>
+    </div>
+    <nav id="toolbar" aria-label="Mga option ng camera">
+      <button id="flashBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Flash off</span></button>
+      <button id="ratioBtn" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/></svg><span>Ratio 1:1</span></button>
+      <button id="gridBtn" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span>Grid on</span></button>
+      </nav>
+
+    <button id="closeScan" aria-label="Ipakita ang guide" title="Guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.2M12 16.8v.1"/></svg></button>
+    <button id="popupBtn" class="hidden">Tignan</button>
+
+    <div id="errorBox" class="hidden" role="alert">
+      <h2>Hindi mabuksan ang scanner</h2>
+      <p id="errorMsg"></p>
+      <button id="retryBtn">Subukan ulit</button>
+    </div>
+
+    <!-- Unang bubungad: nasa mismong scanner na, may guide + button -->
+    <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="card">
+        <div class="dm" aria-hidden="true"><div class="ph-stage"><div class="ph-wall"><i class="ph-art va" style="left:-24px;top:60px;width:52px;height:52px"></i><i class="ph-art vb" style="left:39px;top:44px;width:40px;height:40px"></i><i class="ph-art vd" style="left:91px;top:39px;width:59px;height:47px"></i><i class="ph-art vb" style="left:163px;top:47px;width:41px;height:52px"></i><i class="ph-art va" style="left:218px;top:47px;width:40px;height:40px"></i><i class="ph-art vb" style="left:38px;top:97px;width:41px;height:52px"></i><i class="ph-art vc" style="left:94px;top:109px;width:52px;height:53px"></i><i class="ph-art vc" style="left:160px;top:123px;width:40px;height:41px"></i><i class="ph-art va" style="left:208px;top:98px;width:52px;height:41px"></i><i class="ph-art va" style="left:-24px;top:135px;width:52px;height:53px"></i><i class="ph-art vd" style="left:39px;top:170px;width:59px;height:50px"></i><i class="ph-art vd" style="left:131px;top:177px;width:52px;height:41px"></i><i class="ph-art vb" style="left:208px;top:162px;width:52px;height:52px"></i></div>
+<div class="ph-phone"><div class="ph-screen"><div class="ph-world"><i class="ph-art va" style="left:-24px;top:60px;width:52px;height:52px"></i><i class="ph-art vb" style="left:39px;top:44px;width:40px;height:40px"></i><i class="ph-art vd" style="left:91px;top:39px;width:59px;height:47px"></i><i class="ph-art vb" style="left:163px;top:47px;width:41px;height:52px"></i><i class="ph-art va" style="left:218px;top:47px;width:40px;height:40px"></i><i class="ph-art vb" style="left:38px;top:97px;width:41px;height:52px"></i><i class="ph-art vc" style="left:94px;top:109px;width:52px;height:53px"></i><i class="ph-art vc" style="left:160px;top:123px;width:40px;height:41px"></i><i class="ph-art va" style="left:208px;top:98px;width:52px;height:41px"></i><i class="ph-art va" style="left:-24px;top:135px;width:52px;height:53px"></i><i class="ph-art vd" style="left:39px;top:170px;width:59px;height:50px"></i><i class="ph-art vd" style="left:131px;top:177px;width:52px;height:41px"></i><i class="ph-art vb" style="left:208px;top:162px;width:52px;height:52px"></i></div>
+<div class="ph-box"><i></i></div><div class="ph-hit"></div>
+<div class="ph-btn">Tignan</div><i class="ph-tap"></i>
+<div class="ph-full"></div><i class="ph-gold"></i><i class="ph-art vc ph-fly"></i>
+<i class="ph-notch"></i></div></div></div></div>
+        <h1 id="introTitle">I-scan ang larawan</h1>
+        <ol>
+          <li><strong>Itapat</strong> ang phone sa larawan.</li>
+          <li><strong>Ipasok</strong> ito nang buo sa kahon.</li>
+          <li><strong>Pindutin</strong> ang “Tignan”.</li>
+        </ol>
+        <p class="tip">Tip: kurutin ang screen, o hilahin ang isang kanto ng kahon gamit ang isang daliri, para baguhin ang laki.</p>
+        <p id="libStatus" role="status">Wait sa scan…</p>
+        <button id="introBtn">Naiintindihan ko</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fullView" class="hidden"><div id="sheet">
+    <div id="backdrop" aria-hidden="true"></div>
+    <button id="closeFull" aria-label="Isara">✕</button>
+    <p id="imgNote" class="hidden" role="status"></p>
+    <div class="art"><div class="frame-art"><div class="clip"><img id="fullImg" alt=""></div></div></div>
+    <div class="head"><p id="fullName"></p><h2 id="fullTitle"></h2></div>
+    <div id="lyrics"></div>
+    <div class="player">
+      <button id="playBtn" aria-label="Pakinggan"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5v14l11-7z"/><path class="pa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posisyon ng audio">
+      <span id="time">0:00 / 0:00</span>
+    </div>
+    <p id="audioNote" role="status"></p>
+  </div></div>
+
+  <script defer src="script.js"></script>
+  <script defer src="story.js"></script>
+</body>
+</html>
